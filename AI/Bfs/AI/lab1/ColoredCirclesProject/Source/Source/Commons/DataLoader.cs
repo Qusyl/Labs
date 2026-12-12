@@ -1,9 +1,9 @@
 ﻿namespace Source.Commons
 {
-    using Source.Common;
+
     using Source.Model;
     using System;
-    using System.Collections.Generic;
+   
     using System.Text;
     using System.Text.Json;
     using System.Text.Json.Serialization;
@@ -18,11 +18,11 @@
 
 
 
-            var pathGeometry = Path.Combine(directory, "ColoredCirclesProject", "Data", "Geometry.json");
+            var pathGeometry = "C:\\Users\\denis\\source\\repos\\newLabs\\AI\\Bfs\\AI\\lab1\\ColoredCirclesProject\\Data\\Geometry.json";
             System.Console.WriteLine($"====={pathGeometry}======");
-    var pathInput = Path.Combine(directory, "ColoredCirclesProject", "Data", "Input.json");
+            var pathInput = "C:\\Users\\denis\\source\\repos\\newLabs\\AI\\Bfs\\AI\\lab1\\ColoredCirclesProject\\Data\\Input.json";
 
-  
+
 
             var startState = new State
             {
@@ -95,8 +95,8 @@
         }
       private static UserInput InitializeUserInput()
 {
-    var directory = FindDirectory();
-            var jsonPath = "/home/denis/Documents/Labs/AI/Bfs/AI/lab1/ColoredCirclesProject/Data/Input.json";
+    //var directory = FindDirectory();
+            var jsonPath = "C:\\Users\\denis\\source\\repos\\newLabs\\AI\\Bfs\\AI\\lab1\\ColoredCirclesProject\\Data\\Input.json";
 
     if (!File.Exists(jsonPath))
     {
@@ -130,7 +130,7 @@
 
 
 
-            var jsonPath = "/home/denis/Documents/Labs/AI/Bfs/AI/lab1/ColoredCirclesProject/Data/Geometry.json";
+            var jsonPath = "C:\\Users\\denis\\source\\repos\\newLabs\\AI\\Bfs\\AI\\lab1\\ColoredCirclesProject\\Data\\Geometry.json";
 
 
 

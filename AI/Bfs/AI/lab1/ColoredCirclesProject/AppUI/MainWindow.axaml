@@ -26,21 +26,21 @@
                     x:Name="PreviousButton"
                     Content="◀ Назад"
                     Padding="20,10"
-                    Background="#D6F5F5F5"
+                    Background="#8B00FF"
                     Click="PreviousButton_OnClick" />
 
                 <Button
                     x:Name="NextButton"
                     Content="Следующий ▶"
                     Padding="20,10"
-                    Background="#D6F5F5F5"
+                    Background="#8B00FF"
                     Click="NextButton_OnClick" />
 
                 <Button
                     x:Name="AutoButton"
                     Content="▶ Автоматически"
                     Padding="20,10"
-                    Background="#D6F5F5F5"
+                    Background="#8B00FF"
                     Click="AutoButton_OnClick" />
 
                 <TextBlock

@@ -2,16 +2,10 @@
   "Start": {
     "Balls": [
       {
-        "Color": "Purple"
-      },
-      {
         "Color": "Red"
       },
       {
-        "Color": "Cyan"
-      },
-      {
-        "Color": "Purple"
+        "Color": "Red"
       },
       {
         "Color": "Cyan"
@@ -23,13 +17,31 @@
         "Color": "Red"
       },
       {
+        "Color": "Purple"
+      },
+      {
+        "Color": "Purple"
+      },
+      {
+        "Color": "Purple"
+      },
+      {
+        "Color": "Purple"
+      },
+      {
+        "Color": "Purple"
+      },
+      {
         "Color": "Cyan"
       },
       {
-        "Color": "Purple"
+        "Color": "Cyan"
       },
       {
-        "Color": "Purple"
+        "Color": "Cyan"
+      },
+      {
+        "Color": "Red"
       },
       {
         "Color": "Cyan"
@@ -48,7 +60,10 @@
         "Color": "Red"
       },
       {
-        "Color": "Purple"
+        "Color": "Red"
+      },
+      {
+        "Color": "Red"
       },
       {
         "Color": "Purple"
@@ -58,6 +73,15 @@
       },
       {
         "Color": "Purple"
+      },
+      {
+        "Color": "Purple"
+      },
+      {
+        "Color": "Purple"
+      },
+      {
+        "Color": "Cyan"
       },
       {
         "Color": "Cyan"

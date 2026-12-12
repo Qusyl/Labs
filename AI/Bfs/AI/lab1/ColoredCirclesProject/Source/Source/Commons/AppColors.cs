@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Source.Common
+namespace Source.Commons
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum AppColors

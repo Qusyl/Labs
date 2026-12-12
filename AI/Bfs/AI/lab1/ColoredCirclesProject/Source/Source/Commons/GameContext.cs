@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Source.Common
+namespace Source.Commons
 {
     public sealed class GameContext(
         GameGeometry geometry,

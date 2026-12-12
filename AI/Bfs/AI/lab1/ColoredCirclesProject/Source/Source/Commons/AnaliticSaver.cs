@@ -15,7 +15,7 @@ namespace Source.Commons
                 WriteIndented = true
             };
             var json = JsonSerializer.Serialize(statistic, options);
-            var path = Path.Combine("statistic", $"{Guid.NewGuid()}");
+            var path = Path.Combine("C:\\Users\\denis\\source\\repos\\newLabs\\AI\\Bfs\\AI\\lab1\\ColoredCirclesProject\\Tests\\statistic", "stat.txt");
             File.WriteAllText(path, json);
         }
     }

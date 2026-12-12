@@ -7,124 +7,110 @@ namespace Generator
 {
     public class Generator
     {
+        // Использование: Generator --d 2,5,8,11,14 --count 20 --out TestData
         public static void Main(string[] args)
         {
-            int d = 2;
+            int[] depths = { 2, 5, 8, 11, 14 };
+            int count = 20;
+            string outDir = "TestData";
 
-            for (int i = 0; i < args.Length; i++)
+            for (int i = 0; i < args.Length - 1; i++)
             {
-                if (args[i] == "-d" || args[i] == "--d")
+                switch (args[i])
                 {
-                    if (i + 1 < args.Length)
-                    {
-                        if (int.TryParse(args[i + 1], out var depth))
-                        {
-                            d = depth;
-                        }
-                        else
-                        {
-                            System.Console.WriteLine("Не удалось определить d");
-                            return;
-                        }
-                    }
-                    else
-                    {
-                        System.Console.WriteLine("Значение -d ( --d ) не найдено");
-                    }
+                    case "-d":
+                    case "--d":
+                        depths = args[i + 1].Split(',').Select(int.Parse).ToArray();
+                        break;
+                    case "--count":
+                        count = int.Parse(args[i + 1]);
+                        break;
+                    case "--out":
+                        outDir = args[i + 1];
+                        break;
                 }
-
-
-                FoundRequiredBfsStates(d);
-
-
             }
-        }
-        private static void FoundRequiredBfsStates(int d)
-        {
-            int resultsFound = 0;
-            int needToFind = 10;
-            SearchAlgorithm algorithm = SearchAlgorithm.BFS;
 
-            HashSet<string> alreadyFound = new HashSet<string>();
-           
-            (GameGeometry geometry, UserInput input) data = DataLoader.LoadData();
+            Directory.CreateDirectory(outDir);
 
-            if(data.input is null)
+            var (geometry, input) = DataLoader.LoadData();
+            if (input is null)
             {
-                System.Console.WriteLine("INPUT IS NULL");
+                Console.WriteLine("INPUT IS NULL");
                 return;
             }
-            var targetState = data.input.TargetState;
-            var startColors = data.input.StartState.Balls;
-            if (algorithm is SearchAlgorithm.BFS)
+
+            Console.WriteLine($"Коэффициент ветвления: {geometry.Rings.Count() * 2}");
+
+            foreach (int d in depths)
             {
-                while (resultsFound < needToFind)
-                {
-                    var balls = new ColoredBall[startColors.Length];
-                    Array.Copy(startColors, balls, startColors.Length);
+                var tests = Generate(geometry, input.TargetState, d, count);
 
-                    FisherShuffle(balls);
+                var path = Path.Combine(outDir, $"tests_d{d}.json");
+                File.WriteAllText(path,
+                    JsonSerializer.Serialize(tests, new JsonSerializerOptions { WriteIndented = true }));
 
-                    var stateKey = string.Join("", balls.Select(c => c.Color));
-
-                    if (!alreadyFound.Add(stateKey))
-                    {
-                        continue;
-                    }
-
-                    var startState = new State
-                    {
-                        Balls = balls
-                    };
-                    var usInput = new UserInput
-                    {
-                        StartState = startState,
-                        TargetState = targetState
-                    };
-                    var context = new GameContext(data.geometry, usInput );
-
-                    Bfs bfs = new Bfs(context);
-
-                    var solutionLen = bfs.FindWay().Count;
-
-                    if(solutionLen == d)
-                    {
-                        var options = new JsonSerializerOptions
-                        {
-                            WriteIndented = true
-                        };
-                        var currentState = JsonSerializer.Serialize(startState,options);
-
-                        System.Console.WriteLine(currentState);
-                     
-                        var foundInput = new UserInput
-                        {
-                            StartState = startState,
-                            TargetState = targetState
-                        };
-                        var serr = JsonSerializer.Serialize(foundInput,options);
-                        File.AppendAllText("result_d_state.json", serr);
-                        resultsFound++;
-                        System.Console.WriteLine($"Найдено {resultsFound} / {needToFind} состояние");
-                        
-                    }
-                   
-                }
-            
+                Console.WriteLine($"d={d}: сохранено {tests.Count} состояний -> {path}");
             }
-            
         }
-        
-        private static void FisherShuffle(ColoredBall[] balls)
+
+        private static List<UserInput> Generate(GameGeometry geometry, State target, int d, int count)
         {
-            Random random = Random.Shared;
-            for (int i = 0; i < balls.Length; i++)
-            {
-                int j = random.Next(i + 1);
-                (balls[i], balls[j]) = (balls[j], balls[i]);
-            }
-        }
+            var rings = geometry.Rings.ToList();
+            var found = new List<UserInput>();
+            var seen = new HashSet<string>();
 
+            // нужен только ради Rotate
+            var helper = new DfsWithHeuristic(
+                new GameContext(geometry, new UserInput { StartState = target, TargetState = target }), true);
+
+            const int maxAttempts = 100_000;
+            int attempts = 0;
+
+            while (found.Count < count)
+            {
+                if (++attempts > maxAttempts)
+                {
+                    Console.WriteLine($"d={d}: за {maxAttempts} попыток найдено только {found.Count} из {count}. " +
+                                      "Возможно, состояний с оптимальной длиной d меньше, чем нужно.");
+                    break;
+                }
+
+                // 1. Обратный отсчёт: d случайных ходов от цели без взаимно компенсирующих
+                var state = target;
+                (string ring, int dir)? last = null;
+
+                for (int i = 0; i < d; i++)
+                {
+                    (string ring, int dir) move;
+                    do
+                    {
+                        move = (rings[Random.Shared.Next(rings.Count)].Name,
+                                Random.Shared.Next(2) == 0 ? -1 : 1);
+                    }
+                    while (last is { } l && l.ring == move.ring && l.dir == -move.dir);
+
+                    state = helper.Rotate(state, move.ring, move.dir);
+                    last = move;
+                }
+
+                // 2. Без дубликатов и без самой цели
+                var key = string.Join("-", state.Balls.Select(b => b.Color));
+                if (!seen.Add(key)) continue;
+
+                // 3. Проверяем, что оптимальная длина действительно равна d
+                var candidate = new UserInput { StartState = state, TargetState = target };
+                var context = new GameContext(geometry, candidate);
+                int optimal = new DfsWithHeuristic(context, true).FindWay(default, saveStats: false).Count;
+
+                if (optimal == d)
+                {
+                    found.Add(candidate);
+                    Console.WriteLine($"  d={d}: {found.Count}/{count}");
+                }
+            }
+
+            return found;
+        }
     }
 }
-

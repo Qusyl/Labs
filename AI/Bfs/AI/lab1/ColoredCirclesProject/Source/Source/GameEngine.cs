@@ -1,7 +1,7 @@
 ﻿namespace Source
 {
     using Source.Analyse;
-    using Source.Common;
+   
     using Source.Commons;
     using Source.Model;
 
@@ -9,7 +9,7 @@
     {
         public GameContext Context { get; init; }
 
-        private Bfs _graph { get; init; }
+        private Commons.DfsWithHeuristic _graph { get; init; }
 
         public GameEngine()
         {
@@ -17,13 +17,13 @@
 
             Context = new GameContext(geometry, inputs);
 
-            _graph = new Bfs(Context);
+            _graph = new Commons.DfsWithHeuristic(Context, true);
         }
         
 
         public List<(string ringName, int direction)> Play()
         {
-            return _graph.FindWay();
+            return _graph.FindWaySma();
         }
         public AnalyseReport GetReport()
         {

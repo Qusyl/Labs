@@ -4,7 +4,7 @@ using Source.Analyse;
 using Source.Commons;
 using Source.Model;
 
-namespace Source.Common
+namespace Source.Commons
 {
    
     public class Bfs : SearchBase
@@ -65,9 +65,9 @@ namespace Source.Common
     var a = ctx.InputData.StartState.Balls.Select(b => b.Color).OrderBy(c => c);
     var b2 = ctx.InputData.TargetState.Balls.Select(b => b.Color).OrderBy(c => c);
 
-    if (!a.SequenceEqual(b2))
-        throw new InvalidOperationException("Набор цветов в Start и Target не совпадает");
-}
+            if (!a.SequenceEqual(b2))
+                throw new InvalidOperationException("Набор цветов в Start и Target не совпадает");
+        }
         public List<(string ringName, int direction)> GetPossibleActions()
         {
             var actions = new List<(string, int)>();
@@ -83,7 +83,7 @@ namespace Source.Common
         {
             return _visited.Contains(ColorToString(state));
         }
-        public List<(string ringName, int direction)> FindWay()
+        public List<(string ringName, int direction)> FindWay(TestInfo currentTest = default)
         {
 
             while (_possibleWays.Count > 0)
@@ -99,6 +99,8 @@ namespace Source.Common
                 if (IsTarget(way.currState))
                 {
                     UpdateMaxNodes();
+                    _statistic.TestInformation = currentTest;
+                    _statistic.N = _visited.Count - 1;
                     AnaliticSaver.SaveAnalitic(_statistic);
                     return way.move;
                 }

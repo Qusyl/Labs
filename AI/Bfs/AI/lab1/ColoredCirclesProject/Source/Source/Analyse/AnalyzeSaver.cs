@@ -12,7 +12,7 @@ namespace Source.Analyse
             sb.Append($"Текущее число открытых узлов ( на момент завершения поиска ): {report.CurrentOpenSize}\n");
            
 
-            File.WriteAllText("Analyse/report.txt", sb.ToString());
+          
         }
     }
 }

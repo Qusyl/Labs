@@ -3,18 +3,19 @@ using System.Reflection.Metadata;
 using Source.Commons;
 using Source.Model;
 
-namespace Source.Common
+namespace Source.Commons
 {
-
-    public class DfsWithHeuristic : SearchBase
+    public partial class DfsWithHeuristic : SearchBase
     {
         private HashSet<string> _visited { get; set; } = new();
         private HashSet<string> _closed { get; set; } = new();
-       
+
+        private int _removedNodes = 0;
+        
         private int _maxBallsCount;
-        private int _iterations = 0;
-        private int _maxOpenSize = 0;
-        private int _maxTotalSize = 0;
+        
+
+        private SearchStatistics _statistic { get; set; } = new();
         private bool isFoundTheWay = false;
         private bool _useSecondHeuristic = false;
         private readonly GameContext _context;
@@ -28,7 +29,7 @@ namespace Source.Common
         public DfsWithHeuristic(GameContext context, bool useSecondHeurist = false)
         {
             _context = context;
-            _maxBallsCount = context.Geometry.Rings.First().Positions.Length;
+            _maxBallsCount = context.Geometry.Rings.Max(r => r.Positions.Length);
             _useSecondHeuristic = useSecondHeurist;
             foreach(var color in _context.InputData.TargetState.Balls.Select(b => b.Color).Distinct())
             {
@@ -63,7 +64,7 @@ namespace Source.Common
         {
             return _visited.Contains(ColorToString(state));
         }
-        public List<(string ringName, int direction)> FindWay()
+        public List<(string ringName, int direction)> FindWay(TestInfo currentTest = default, bool saveStats = true)
         {
             Reset();
 
@@ -74,8 +75,13 @@ namespace Source.Common
             int startG = 0;
 
             int startH = CalculateHeuristic(start);
+            var path = Path.Combine(Directory.GetCurrentDirectory(), "C:\\Users\\denis\\source\\repos\\newLabs\\AI\\Bfs\\AI\\lab1\\ColoredCirclesProject\\Tests\\statistic", "save.txt");
+         
+            File.WriteAllText(path, startH.ToString());
 
             int startF = startG + startH;
+
+            
 
             _bestG[startKey] = startG;
 
@@ -85,31 +91,35 @@ namespace Source.Common
 
             while (_possibleWays.Count > 0)
             {
-                _iterations++;
+                _statistic.Iterations++;
 
-                var currentNode = _possibleWays.Dequeue();
+                 var currentNode = _possibleWays.Dequeue();
 
                 var currentState = currentNode.state;
 
                 string currentKey = ColorToString(currentState);
 
+            
+
                 int currentG = currentNode.g;
-
-                _maxOpenSize = Math.Max(
-               _maxOpenSize,
-               _possibleWays.Count + 1);
-
-                _maxTotalSize = Math.Max(
-                _maxTotalSize,
-                _possibleWays.Count + _closed.Count + 1);
 
                 if (_bestG.TryGetValue(currentKey, out var bestG) && currentG != bestG)
                 {
                     continue; 
                 }
+                _closed.Add(currentKey);
+
+                UpdateMaxNodes();
 
                 if (IsTarget(currentState))
                 {
+                    if (saveStats)
+                    {
+                        _statistic.TestInformation = currentTest;
+                        _statistic.N = _visited.Count - 1;
+                        AnaliticSaver.SaveAnalitic(_statistic);
+                    }
+                  
                     return BuildPath(currentKey);
                 }
 
@@ -142,33 +152,33 @@ namespace Source.Common
 
                     _possibleWays.Enqueue((nextState, newG), newF);
 
-                    _maxOpenSize = Math.Max(
-                        _maxOpenSize,
-                        _possibleWays.Count);
-
-                    _maxTotalSize = Math.Max(
-                        _maxTotalSize,
-                        _possibleWays.Count + _closed.Count);
                 }
-
+                UpdateMaxNodes();
 
             }
+            Console.WriteLine("Не найдено");
             return [];
 
             }
+        private void UpdateMaxNodes()
+        {
+            var M = _possibleWays.Count + _closed.Count;
+
+            if (M > _statistic.MaxNodesInMemory)
+            {
+                _statistic.MaxNodesInMemory = M;
+            }
+        }
 
         private void Reset()
     {
         _visited.Clear();
-        _closed.Clear();
+           _closed.Clear();
         _possibleWays.Clear();
         _bestG.Clear();
         _parent.Clear();
 
-        _iterations = 0;
-        _maxOpenSize = 0;
-        _maxTotalSize = 0;
-
+            _statistic = new SearchStatistics();
         isFoundTheWay = false;
     }
         private string GetColorPattern(State state, AppColors color)
@@ -380,10 +390,16 @@ namespace Source.Common
 
             Console.WriteLine();
         }
-public int Iterations => _iterations;
-public int MaxOpenSize => _maxOpenSize;
-public int CurrentOpenSize => _possibleWays.Count;
-public int MaxTotalSize => _maxTotalSize;
+        
+        private void RemoveNode(State node)
+        {
+            string key = ColorToString(node);
+
+            _visited.Remove(key);
+            _closed.Remove(key);
+            _bestG.Remove(key);
+            _parent.Remove(key);
+        }
 public void PrintSolution(List<(string ringName, int direction)> solution)
 {
     var currentState = _context.InputData.StartState;

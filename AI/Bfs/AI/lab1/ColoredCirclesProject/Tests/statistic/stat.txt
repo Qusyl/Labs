@@ -1,0 +1,6 @@
+{
+  "TestInformation": null,
+  "MaxNodesInMemory": 260,
+  "N": 265,
+  "Iterations": 62
+}
